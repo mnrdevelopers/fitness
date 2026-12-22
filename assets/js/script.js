@@ -1,5 +1,5 @@
 /**
- * FITNESS - HEALTHY LIFESTYLE
+ * Coach Rajashekar
  * Master Script: Auth, Interactive Tools, Booking, & UI State
  */
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FITNESS - HEALTHY LIFESTYLE | Premium Design System & Stylesheet
+   Coach Rajashekar | Premium Design System & Stylesheet
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
@@ -3038,6 +3038,31 @@ body.light-theme .footer-links-list a:hover {
 body.light-theme .footer-bottom-bar {
     border-top: 1px solid rgba(0, 0, 0, 0.08);
     color: #64748B;
+}
+
+.dev-credit-link {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.2s ease, text-decoration 0.2s ease;
+}
+
+.dev-credit-link:hover {
+    text-decoration: underline;
+    opacity: 0.9;
+}
+
+.dev-map-embed {
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-glass);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.dev-map-embed iframe {
+    width: 100%;
+    min-height: 360px;
 }
 
 /* --------------------------------------------------------------------------

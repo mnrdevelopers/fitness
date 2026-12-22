@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * FITNESS - HEALTHY LIFESTYLE | Coach Rajashekar Admin Command Center (JS)
+ * Coach Rajashekar | Admin Command Center (JS)
  * 100% Dynamic Engine: Lead CRM, Transformations Manager, Custom Programs & Specs
  * ============================================================================
  */
@@ -847,7 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
         leadsTableBody.innerHTML = filtered.map(lead => {
             const rawPhone = (lead.phone || '').replace(/[^0-9]/g, '');
             const cleanPhone = rawPhone.startsWith('91') ? rawPhone : (rawPhone.length === 10 ? '91' + rawPhone : rawPhone);
-            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${lead.name}, this is Coach Rajashekar from FITNESS. I received your consultation request for ${lead.service}!`)}`;
+            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${lead.name}, this is Coach Rajashekar. I received your consultation request for ${lead.service}!`)}`;
 
             let statusClass = 'badge-new';
             if (lead.status === 'Contacted') statusClass = 'badge-contacted';
@@ -1956,7 +1956,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const routine = document.getElementById('bcRoutine').value.trim() || 'Custom Split';
         const notes = document.getElementById('bcNotes').value.trim() || 'Stay consistent with daily hydration and sleep.';
 
-        const message = `🔥 *FITNESS - Personalized Coaching Blueprint* 🔥\n\n` +
+        const message = `🔥 *Coach Rajashekar - Personalized Coaching Blueprint* 🔥\n\n` +
                         `👤 *Client:* ${clientName}\n` +
                         `📋 *Program Focus:* ${planType}\n` +
                         `⚡ *Daily Calorie Target:* ${calories} kcal\n` +

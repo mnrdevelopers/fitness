@@ -1,5 +1,5 @@
 /**
- * FITNESS - HEALTHY LIFESTYLE
+ * Coach Rajashekar
  * Centralized Firebase & Firestore Cloud Database Synchronization Engine
  * Exposes window.FitDB for seamless multi-device data sync with LocalStorage offline caching
  */
@@ -1264,7 +1264,7 @@
 
     // Auto-record page view on DOM load
     document.addEventListener('DOMContentLoaded', () => {
-        const pageTitle = document.title ? document.title.replace('FITNESS | ', '') : 'Fitness Website';
+        const pageTitle = document.title ? document.title.replace('Coach Rajashekar | ', '') : 'Coach Rajashekar Website';
         FitDB.analytics.recordVisit(pageTitle);
 
         // Listen for user auth to sync profile

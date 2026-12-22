@@ -19,9 +19,9 @@ if (firebaseConfig.apiKey && typeof firebase !== 'undefined') {
 
     messaging.onBackgroundMessage((payload) => {
       console.log("[firebase-messaging-sw.js] Received background message: ", payload);
-      const notificationTitle = payload.notification?.title || "FITNESS Notification";
+      const notificationTitle = payload.notification?.title || "Coach Rajashekar Notification";
       const notificationOptions = {
-        body: payload.notification?.body || "You have a new update from FITNESS.",
+        body: payload.notification?.body || "You have a new update from Coach Rajashekar.",
         icon: "assets/images/icon.png",
         badge: "assets/images/icon.png"
       };
