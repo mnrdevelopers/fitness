@@ -10,7 +10,7 @@
     // 1. Default Firebase Configuration
     const defaultFirebaseConfig = {
         apiKey: "AIzaSyBp1yyC1IF_rmOWwFdZRcbcsCHNbJ3Sdro",
-        authDomain: "mnr-devops-2e97d.firebaseapp.com",
+        authDomain: "coachrajashekar.online",
         projectId: "mnr-devops-2e97d",
         storageBucket: "mnr-devops-2e97d.firebasestorage.app",
         messagingSenderId: "464172080556",

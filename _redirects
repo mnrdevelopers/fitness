@@ -1,3 +1,11 @@
+# Canonical Domain Redirects (www & HTTP -> HTTPS apex domain)
+http://coachrajashekar.online/*     https://coachrajashekar.online/:splat  301!
+http://www.coachrajashekar.online/* https://coachrajashekar.online/:splat  301!
+https://www.coachrajashekar.online/* https://coachrajashekar.online/:splat 301!
+
+# Legacy Redirect Page -> Homepage (301)
+/fitpro.html  https://coachrajashekar.online/  301!
+
 # Firebase Auth Handler Proxy for Netlify
 /__/auth/*  https://mnr-devops-2e97d.firebaseapp.com/__/auth/:splat  200
 
