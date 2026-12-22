@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /admin
 
-Sitemap: https://fitnesshealthylifestyle.netlify.app/sitemap.xml
+Sitemap: https://coachrajashekar.online/sitemap.xml

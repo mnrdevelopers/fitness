@@ -207,7 +207,7 @@
                     if (err.code === 'auth/popup-closed-by-user') {
                         noticeEl.textContent = 'Sign-in window closed. Please click below to try again.';
                     } else if (err.code === 'auth/unauthorized-domain') {
-                        noticeEl.innerHTML = '<strong>Domain Authorization Required:</strong> Add <code>fitnesshealthylifestyle.netlify.app</code> to Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized Domains.';
+                        noticeEl.innerHTML = '<strong>Domain Authorization Required:</strong> Add <code>coachrajashekar.online</code> to Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized Domains.';
                     } else {
                         noticeEl.textContent = 'Sign-in notice: ' + (err.message || 'Please retry.');
                     }
