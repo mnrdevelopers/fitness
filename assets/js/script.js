@@ -6,7 +6,7 @@
 // Firebase Configuration (Dynamic with Admin Override Support)
 const defaultFirebaseConfig = {
     apiKey: "AIzaSyBp1yyC1IF_rmOWwFdZRcbcsCHNbJ3Sdro",
-    authDomain: "coachrajashekar.online",
+    authDomain: "mnr-devops-2e97d.firebaseapp.com",
     projectId: "mnr-devops-2e97d",
     storageBucket: "mnr-devops-2e97d.firebasestorage.app",
     messagingSenderId: "464172080556",
@@ -210,10 +210,11 @@ function initBMICalculator() {
     const bmiDisplay = document.getElementById('bmiValueDisplay');
     const bmiStatus = document.getElementById('bmiStatusBadge');
     const bmiReco = document.getElementById('bmiRecommendationText');
+    const errorEl = document.getElementById('bmiInputError');
 
     if (!form || !bmiDisplay) return;
 
-    form.addEventListener('input', calculateBMI);
+    // Calculate only when the user clicks "Calculate BMI" or submits the form
     form.addEventListener('submit', (e) => {
         e.preventDefault();
         calculateBMI();
@@ -222,38 +223,44 @@ function initBMICalculator() {
     function calculateBMI() {
         const height = parseFloat(document.getElementById('calcHeight')?.value);
         const weight = parseFloat(document.getElementById('calcWeight')?.value);
-        const age = parseInt(document.getElementById('calcAge')?.value) || 25;
-        const activity = parseFloat(document.getElementById('calcActivity')?.value) || 1.375;
 
-        if (!height || !weight || height <= 0 || weight <= 0) {
+        if (!height || !weight || height < 100 || height > 250 || weight < 30 || weight > 250) {
+            if (errorEl) {
+                errorEl.textContent = 'Please enter a valid height (100–250 cm) and weight (30–250 kg).';
+                errorEl.style.display = 'block';
+            }
             return;
         }
 
-        const heightInMeters = height / 100;
-        const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+        if (errorEl) {
+            errorEl.style.display = 'none';
+        }
 
-        bmiDisplay.textContent = bmi;
+        const heightInMeters = height / 100;
+        const bmi = parseFloat((weight / (heightInMeters * heightInMeters)).toFixed(1));
+
+        bmiDisplay.textContent = bmi.toFixed(1);
 
         let category = '';
         let color = '';
         let recoText = '';
 
         if (bmi < 18.5) {
-            category = 'Underweight';
+            category = 'Underweight (Estimate)';
             color = '#00F0FF';
-            recoText = `You may benefit from a muscle-building diet plan and structured hypertrophy strength training. Recommended plan: <strong>Combo Package</strong>.`;
-        } else if (bmi >= 18.5 && bmi < 24.9) {
-            category = 'Healthy & Optimal Weight';
+            recoText = `This screening estimate falls in the underweight range. Consider a balanced, nutrient-dense nutrition plan and consult a qualified professional. Recommended plan: <strong>Combo Package</strong>.`;
+        } else if (bmi < 25) {
+            category = 'Normal Range (Estimate)';
             color = '#10B981';
-            recoText = `Great job maintaining a healthy BMI! To tone, boost stamina, and build athletic endurance, check out our <strong>Personal Training</strong> program.`;
-        } else if (bmi >= 25 && bmi < 29.9) {
-            category = 'Overweight';
+            recoText = `This screening estimate falls in the standard healthy range. To tone, boost stamina, and build strength, check out our <strong>Personal Training</strong> program.`;
+        } else if (bmi < 30) {
+            category = 'Overweight (Estimate)';
             color = '#F5C45E';
-            recoText = `A structured calorie deficit combined with high-intensity strength training can yield rapid transformations. Recommended plan: <strong>Combo Package (3 Months)</strong>.`;
+            recoText = `This screening estimate falls in the overweight range. Note that BMI does not measure body fat directly. A sustainable calorie deficit and strength training can help. Recommended plan: <strong>Combo Package (3 Months)</strong>.`;
         } else {
-            category = 'Obese Range';
+            category = 'Obese Range (Estimate)';
             color = '#F43F5E';
-            recoText = `Custom 1-on-1 coaching and medical-grade nutrition planning are highly advised for safe, sustainable fat loss. Contact Coach Rajashekar today.`;
+            recoText = `This screening estimate falls in the obese range. For safe, sustainable progress, consult a qualified healthcare provider alongside a structured fitness plan. Contact Coach Rajashekar today.`;
         }
 
         bmiStatus.textContent = category;
@@ -576,11 +583,12 @@ function initDynamicProducts() {
         });
 
         if (filtered.length === 0) {
+            const isEmptyCatalog = currentProducts.length === 0;
             productsGrid.innerHTML = `
                 <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--text-muted); background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-glass);">
                     <i class="fas fa-shopping-bag" style="font-size: 2.2rem; opacity: 0.4; margin-bottom: 12px; display: block;"></i>
-                    <h4 style="font-family: var(--font-heading); color: var(--text-main); margin-bottom: 6px;">No Products in this Category</h4>
-                    <p style="font-size: 0.9rem;">Check other categories or view all gear recommendations.</p>
+                    <h4 style="font-family: var(--font-heading); color: var(--text-main); margin-bottom: 6px;">${isEmptyCatalog ? 'Recommended Products Coming Soon' : 'No Products in this Category'}</h4>
+                    <p style="font-size: 0.9rem;">${isEmptyCatalog ? 'Coach Rajashekar will add verified product recommendations here soon.' : 'Check other categories or view all gear recommendations.'}</p>
                 </div>
             `;
             return;
@@ -932,17 +940,34 @@ document.addEventListener('DOMContentLoaded', () => {
     // Mobile Navigation Toggle
     const hamburger = document.getElementById('hamburgerBtn');
     const navMenu = document.getElementById('navMenu');
-    const navLinks = document.querySelectorAll('.nav-link');
+    const navLinks = document.querySelectorAll('.nav-link:not(.nav-dropdown-toggle), .nav-dropdown-item');
+    const dropdown = document.querySelector('.nav-dropdown');
+    const dropdownToggle = document.querySelector('.nav-dropdown-toggle');
 
     hamburger?.addEventListener('click', () => {
         hamburger.classList.toggle('active');
         navMenu?.classList.toggle('active');
     });
 
+    dropdownToggle?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown?.classList.toggle('open');
+        dropdownToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (dropdown && !dropdown.contains(e.target)) {
+            dropdown.classList.remove('open');
+            dropdownToggle?.setAttribute('aria-expanded', 'false');
+        }
+    });
+
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
             hamburger?.classList.remove('active');
             navMenu?.classList.remove('active');
+            dropdown?.classList.remove('open');
+            dropdownToggle?.setAttribute('aria-expanded', 'false');
         });
     });
 

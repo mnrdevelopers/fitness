@@ -10,7 +10,7 @@
     // 1. Default Firebase Configuration
     const defaultFirebaseConfig = {
         apiKey: "AIzaSyBp1yyC1IF_rmOWwFdZRcbcsCHNbJ3Sdro",
-        authDomain: "coachrajashekar.online",
+        authDomain: "mnr-devops-2e97d.firebaseapp.com",
         projectId: "mnr-devops-2e97d",
         storageBucket: "mnr-devops-2e97d.firebasestorage.app",
         messagingSenderId: "464172080556",
@@ -228,98 +228,12 @@
         }
     ];
 
-    const defaultProductsCatalog = [
-        {
-            id: 'prod-1',
-            title: 'Optimum Nutrition (ON) Gold Standard 100% Whey Protein (2 lbs)',
-            category: 'supplements',
-            price: 3299,
-            originalPrice: 4199,
-            discount: '21% OFF',
-            couponCode: 'COACHRAJ',
-            affiliateUrl: 'https://www.amazon.in/dp/B000QSNYGI?tag=fitcoachraj-21',
-            image: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?auto=format&fit=crop&w=600&q=80',
-            rating: 4.9,
-            desc: 'World\'s #1 whey protein. 24g pure whey isolate per serving with 5.5g BCAAs and 4g Glutamine.',
-            coachTip: 'Gold standard post-workout fuel. Zero bloat, rapid absorption, perfect for muscle repair and fat loss.',
-            featured: true
-        },
-        {
-            id: 'prod-2',
-            title: 'MuscleBlaze Micronized Creatine Monohydrate (250g, 83 Servings)',
-            category: 'supplements',
-            price: 849,
-            originalPrice: 1199,
-            discount: '29% OFF',
-            couponCode: 'MBFIT10',
-            affiliateUrl: 'https://www.amazon.in/dp/B00LP9V9FE?tag=fitcoachraj-21',
-            image: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=600&q=80',
-            rating: 4.8,
-            desc: 'Ultra-pure 100% Creapure micronized creatine. Boosts cellular ATP energy, power output, and muscle fullness.',
-            coachTip: 'Take 3-5g daily with water. You will notice visible strength leaps on Bench and Squats within 2 weeks.',
-            featured: true
-        },
-        {
-            id: 'prod-3',
-            title: 'Pintola All-Natural Organic Crunchy Peanut Butter (1 Kg)',
-            category: 'diet',
-            price: 425,
-            originalPrice: 549,
-            discount: '22% OFF',
-            couponCode: 'PINTOLA5',
-            affiliateUrl: 'https://www.amazon.in/dp/B010GD3NFK?tag=fitcoachraj-21',
-            image: 'https://images.unsplash.com/photo-1589733955941-5eeaf752f6dd?auto=format&fit=crop&w=600&q=80',
-            rating: 4.9,
-            desc: '100% Roasted Peanuts only. Zero added sugar, zero salt, zero palm oil, and zero trans fats. 30g protein per 100g.',
-            coachTip: 'The cleanest calorie and good-fat booster for muscle building smoothies or post-workout whole wheat toast.',
-            featured: false
-        },
-        {
-            id: 'prod-4',
-            title: 'Boldfit Heavy-Duty Resistance Pull-Up & Loop Bands (Set of 5)',
-            category: 'gear',
-            price: 699,
-            originalPrice: 1299,
-            discount: '46% OFF',
-            couponCode: 'BOLDFIT15',
-            affiliateUrl: 'https://www.amazon.in/dp/B07Y5C2B4R?tag=fitcoachraj-21',
-            image: 'https://images.unsplash.com/photo-1598289431512-b97b0917affc?auto=format&fit=crop&w=600&q=80',
-            rating: 4.8,
-            desc: '100% Natural Latex stackable resistance bands with handles, door anchor, and travel pouch for full-body home workouts.',
-            coachTip: 'Essential for home workouts and mobility warmups. Great for rotator cuff strength and assisted pull-ups.',
-            featured: false
-        },
-        {
-            id: 'prod-5',
-            title: 'ShakeSphere Pro Stainless Steel Protein Shaker Bottle (750ml)',
-            category: 'gear',
-            price: 999,
-            originalPrice: 1499,
-            discount: '33% OFF',
-            couponCode: 'SHAKE10',
-            affiliateUrl: 'https://www.amazon.in/dp/B07N38K7X6?tag=fitcoachraj-21',
-            image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80',
-            rating: 4.9,
-            desc: 'Capsule design mixes powders smoothly without mixing balls or mesh. Leak-proof lock lid and odor-resistant stainless steel.',
-            coachTip: 'Never smells bad like cheap plastic shakers. Keeps pre-workout ice cold for hours.',
-            featured: false
-        },
-        {
-            id: 'prod-6',
-            title: 'Kobo Heavy-Duty Padded Weightlifting Wrist Wraps & Straps Combo',
-            category: 'equipment',
-            price: 549,
-            originalPrice: 899,
-            discount: '39% OFF',
-            couponCode: 'KOBOPRO',
-            affiliateUrl: 'https://www.amazon.in/dp/B01LZN3E8O?tag=fitcoachraj-21',
-            image: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=600&q=80',
-            rating: 4.8,
-            desc: 'Neoprene padded cotton lifting straps + elastic wrist support wraps with reinforced thumb loops for heavy deadlifts and presses.',
-            coachTip: 'Eliminates grip fatigue so you can lift 20-30% heavier on Deadlifts, Lat Pulldowns, and Barbell Rows.',
-            featured: true
-        }
-    ];
+    const defaultProductsCatalog = [];
+
+    function stripLegacyDummyProducts(list) {
+        if (!Array.isArray(list)) return [];
+        return list.filter(p => !(p && typeof p.affiliateUrl === 'string' && p.affiliateUrl.includes('tag=fitcoachraj-21')));
+    }
 
     const defaultRecipes = [
         {
@@ -985,7 +899,12 @@
         // --------------------------------------------------------------------
         products: {
             getAll() {
-                return LocalCache.get('fit_admin_products', defaultProductsCatalog);
+                const raw = LocalCache.get('fit_admin_products', []);
+                const cleaned = stripLegacyDummyProducts(raw);
+                if (cleaned.length !== raw.length) {
+                    LocalCache.set('fit_admin_products', cleaned);
+                }
+                return cleaned;
             },
 
             listen(callback) {
@@ -997,13 +916,14 @@
                     try {
                         return db.collection('fit_products').onSnapshot(snap => {
                             if (!snap.empty) {
-                                const products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                                const products = stripLegacyDummyProducts(
+                                    snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                                );
                                 LocalCache.set('fit_admin_products', products);
                                 if (typeof callback === 'function') callback(products);
                             } else {
-                                this.seedDefaults().then(prods => {
-                                    if (typeof callback === 'function') callback(prods);
-                                });
+                                LocalCache.set('fit_admin_products', []);
+                                if (typeof callback === 'function') callback([]);
                             }
                         }, err => {
                             console.warn('[FitDB] Products listener notice:', err);
@@ -1065,20 +985,7 @@
             },
 
             async seedDefaults() {
-                LocalCache.set('fit_admin_products', defaultProductsCatalog);
-                if (db) {
-                    try {
-                        const batch = db.batch();
-                        defaultProductsCatalog.forEach(p => {
-                            const ref = db.collection('fit_products').doc(p.id);
-                            batch.set(ref, { ...p, updatedAt: Date.now() }, { merge: true });
-                        });
-                        await batch.commit();
-                    } catch (e) {
-                        console.warn('[FitDB] Seed products error:', e);
-                    }
-                }
-                return defaultProductsCatalog;
+                return [];
             }
         },
 

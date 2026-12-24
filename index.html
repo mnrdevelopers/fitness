@@ -163,14 +163,46 @@
                     </div>
                 </a>
 
-                <!-- Navigation Links -->
+                <!-- Navigation Links (Clean Pill Bar + Resources Dropdown) -->
                 <ul class="nav-menu" id="navMenu">
                     <li><a href="#home" class="nav-link active">Home</a></li>
                     <li><a href="#services" class="nav-link">Programs</a></li>
-                    <li><a href="#products" class="nav-link"><i class="fas fa-shopping-bag" style="color: var(--primary); margin-right: 4px;"></i> Products</a></li>
-                    <li><a href="recipes.html" class="nav-link"><i class="fas fa-utensils" style="color: var(--primary); margin-right: 4px;"></i> Diet Recipes</a></li>
-                    <li><a href="tools.html" class="nav-link"><i class="fas fa-calculator" style="color: var(--primary); margin-right: 4px;"></i> Tools Suite</a></li>
                     <li><a href="results.html" class="nav-link">Results</a></li>
+                    <li class="nav-dropdown">
+                        <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                            Resources <i class="fas fa-chevron-down nav-caret"></i>
+                        </button>
+                        <div class="nav-dropdown-menu" role="menu">
+                            <a href="#ebooks" class="nav-dropdown-item" role="menuitem">
+                                <span class="nav-dd-icon"><i class="fas fa-book-open"></i></span>
+                                <span class="nav-dd-text">
+                                    <strong>E-Books</strong>
+                                    <small>90-day practical guides</small>
+                                </span>
+                            </a>
+                            <a href="recipes.html" class="nav-dropdown-item" role="menuitem">
+                                <span class="nav-dd-icon"><i class="fas fa-utensils"></i></span>
+                                <span class="nav-dd-text">
+                                    <strong>Diet Recipes</strong>
+                                    <small>High-protein Indian meals</small>
+                                </span>
+                            </a>
+                            <a href="tools.html" class="nav-dropdown-item" role="menuitem">
+                                <span class="nav-dd-icon"><i class="fas fa-calculator"></i></span>
+                                <span class="nav-dd-text">
+                                    <strong>Fitness Tools</strong>
+                                    <small>TDEE, body fat &amp; 1RM</small>
+                                </span>
+                            </a>
+                            <a href="#products" class="nav-dropdown-item" role="menuitem">
+                                <span class="nav-dd-icon"><i class="fas fa-shopping-bag"></i></span>
+                                <span class="nav-dd-text">
+                                    <strong>Products</strong>
+                                    <small>Coach-picked gear</small>
+                                </span>
+                            </a>
+                        </div>
+                    </li>
                     <li><a href="#about" class="nav-link">About</a></li>
                     <li><a href="#contact" class="nav-link">Contact</a></li>
                 </ul>
@@ -526,10 +558,17 @@
                             </div>
                         </div>
 
-                        <button type="button" onclick="document.getElementById('bmiCalculatorForm').dispatchEvent(new Event('input'))" class="btn btn-primary btn-block" style="margin-top: 10px;">
-                            <i class="fas fa-sync-alt"></i> Refresh Calculation
+                        <button type="submit" id="calcBmiBtn" class="btn btn-primary btn-block" style="margin-top: 10px;">
+                            <i class="fas fa-calculator"></i> Calculate BMI
                         </button>
                     </form>
+                    <p id="bmiInputError" style="display: none; color: #F43F5E; font-size: 0.85rem; margin-top: 10px;"></p>
+
+                    <div class="calc-disclaimer-box">
+                        <p><strong>Methodology:</strong> Standard WHO formula: <code>BMI = weight (kg) ÷ height (m)²</code>. Calculated only when you click <em>Calculate BMI</em> (or press Enter).</p>
+                        <p><strong>Limitations:</strong> BMI is a screening estimate and does not distinguish muscle mass from body fat. Healthy ranges may vary by age, sex, and ethnicity (including South Asian populations).</p>
+                        <p><strong>Safety Disclaimer:</strong> For educational purposes only — not medical advice. Consult a qualified doctor or dietitian before starting any diet or exercise program, especially if managing medical conditions.</p>
+                    </div>
                 </div>
 
                 <div class="calc-result-box">
@@ -662,6 +701,46 @@
                 <a href="results.html" class="btn btn-primary" style="padding: 16px 36px; font-size: 1.05rem; box-shadow: 0 8px 25px var(--primary-glow);">
                     <i class="fas fa-images"></i> View All Transformations & Results Gallery <i class="fas fa-arrow-right"></i>
                 </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- E-Books & Practical Transformation Guides Section -->
+    <section id="ebooks" class="section ebooks-section">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="section-tag"><i class="fas fa-book-open" style="color: var(--primary); margin-right: 5px;"></i> Digital Transformation Guides</span>
+                <h2 class="section-title">Coach Rajashekar's <span class="highlight-text">E-Books</span></h2>
+                <p class="section-subtitle">Practical, step-by-step blueprints built for real Indian kitchens, home pushups, and focused gym training.</p>
+            </div>
+
+            <div class="ebooks-grid">
+                <div class="ebook-card">
+                    <div class="ebook-card-cover">
+                        <span class="ebook-card-badge">Special Edition &bull; ₹49</span>
+                        <span class="ebook-card-kicker">90-Day Blueprint</span>
+                        <h3>Chest Fat to Solid Chest</h3>
+                        <p>The 90-Day English Transformation Guide</p>
+                    </div>
+                    <div class="ebook-card-body">
+                        <div class="ebook-card-meta">
+                            <span><i class="fas fa-book-reader"></i> 9 Chapters</span>
+                            <span><i class="fas fa-signal"></i> Beginner &ndash; Intermediate</span>
+                            <span><i class="fas fa-check-square"></i> 6-Week Tracker</span>
+                        </div>
+                        <p class="ebook-card-desc">
+                            A practical step-by-step e-book covering calorie deficit formula, Indian high-protein food guide, daily walking progression, home pushup stages, 3 core gym chest exercises, a sample budget meal plan, and an interactive 6-week habit tracker.
+                        </p>
+                        <div class="ebook-card-actions">
+                            <a href="ebook-chest-fat-to-solid-chest.html" class="btn btn-primary">
+                                <i class="fas fa-lock-open"></i> Buy E-Book &mdash; ₹49
+                            </a>
+                            <a href="https://wa.me/918187808710?text=Hi%20Coach%20Rajashekar%2C%20I%20would%20like%20help%20getting%20the%20Chest%20Fat%20to%20Solid%20Chest%20E-Book%20(%E2%82%B949)." target="_blank" rel="noopener" class="btn btn-whatsapp">
+                                <i class="fab fa-whatsapp"></i> Ask on WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -1086,6 +1165,7 @@
                     <ul class="footer-links-list">
                         <li><a href="#home">Home</a></li>
                         <li><a href="#services">Coaching Programs</a></li>
+                        <li><a href="#ebooks">E-Books</a></li>
                         <li><a href="recipes.html">Diet Recipes</a></li>
                         <li><a href="tools.html">Fitness Tools Suite</a></li>
                         <li><a href="results.html">Client Results</a></li>
