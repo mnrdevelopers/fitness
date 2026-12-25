@@ -1,0 +1,175 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Admin authorization is enforced by Firestore, not by the browser UI.
+    // Keep this email in sync with the administrator identity configured for
+    // the site. Google-authenticated accounts should have verified email claims.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'itsrajashekar12@gmail.com';
+    }
+
+    function isString(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function isNumber(value) {
+      return value is int || value is float;
+    }
+
+    // Public website catalog: visitors may read; only the verified admin edits.
+    match /fit_programs/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /fit_recipes/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /fit_transformations/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /fit_products/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Lead form: unauthenticated visitors may submit a new lead only.
+    // Reading, editing status, and deleting leads are administrator-only.
+    match /fit_leads/{docId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'id', 'name', 'phone', 'email', 'service', 'message',
+          'source', 'status', 'date', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'id', 'name', 'phone', 'email', 'service', 'message',
+          'source', 'status', 'date', 'createdAt'
+        ])
+        && request.resource.data.id == docId
+        && isString(request.resource.data.name, 120)
+        && isString(request.resource.data.phone, 40)
+        && isString(request.resource.data.email, 254)
+        && isString(request.resource.data.service, 120)
+        && isString(request.resource.data.message, 3000)
+        && isString(request.resource.data.source, 120)
+        && request.resource.data.status == 'New'
+        && isString(request.resource.data.date, 32)
+        && request.resource.data.createdAt is int;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Public analytics ingestion is create-only. Raw events are private to admin.
+    match /fit_analytics_traffic/{docId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'id', 'page', 'time', 'device', 'visitorId', 'timestamp'
+        ])
+        && request.resource.data.keys().hasAll([
+          'id', 'page', 'time', 'device', 'visitorId', 'timestamp'
+        ])
+        && request.resource.data.id == docId
+        && isString(request.resource.data.page, 160)
+        && isString(request.resource.data.time, 32)
+        && isString(request.resource.data.device, 40)
+        && isString(request.resource.data.visitorId, 128)
+        && request.resource.data.timestamp is int;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /fit_analytics_intent/{docId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'id', 'program', 'price', 'userName', 'userEmail',
+          'time', 'device', 'timestamp'
+        ])
+        && request.resource.data.keys().hasAll([
+          'id', 'program', 'price', 'userName', 'userEmail',
+          'time', 'device', 'timestamp'
+        ])
+        && request.resource.data.id == docId
+        && isString(request.resource.data.program, 160)
+        && isString(request.resource.data.price, 40)
+        && isString(request.resource.data.userName, 160)
+        && isString(request.resource.data.userEmail, 254)
+        && isString(request.resource.data.time, 32)
+        && isString(request.resource.data.device, 40)
+        && request.resource.data.timestamp is int;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /fit_analytics_products/{docId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'id', 'product', 'category', 'userName', 'time', 'timestamp'
+        ])
+        && request.resource.data.keys().hasAll([
+          'id', 'product', 'category', 'userName', 'time', 'timestamp'
+        ])
+        && request.resource.data.id == docId
+        && isString(request.resource.data.product, 160)
+        && isString(request.resource.data.category, 120)
+        && isString(request.resource.data.userName, 160)
+        && isString(request.resource.data.time, 32)
+        && request.resource.data.timestamp is int;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Client-side counter updates are constrained to +1 per request; arbitrary
+    // overwrites/deletes are forbidden. This is not a substitute for server-side
+    // aggregation or rate limiting.
+    match /fit_analytics/summary {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly([
+          'totalVisits', 'uniqueVisitors', 'lastVisitAt', 'lastPage'
+        ])
+        && request.resource.data.keys().hasAll([
+          'totalVisits', 'lastVisitAt', 'lastPage'
+        ])
+        && request.resource.data.totalVisits == 1
+        && (!('uniqueVisitors' in request.resource.data)
+          || request.resource.data.uniqueVisitors == 1)
+        && request.resource.data.lastVisitAt is int
+        && isString(request.resource.data.lastPage, 160);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'totalVisits', 'uniqueVisitors', 'lastVisitAt', 'lastPage'
+        ])
+        && request.resource.data.totalVisits == resource.data.totalVisits + 1
+        && request.resource.data.lastVisitAt is int
+        && isString(request.resource.data.lastPage, 160)
+        && (!('uniqueVisitors' in request.resource.data)
+          || request.resource.data.uniqueVisitors == resource.data.get('uniqueVisitors', 0)
+          || request.resource.data.uniqueVisitors == resource.data.get('uniqueVisitors', 0) + 1);
+      allow delete: if false;
+    }
+
+    // Users may write only their own profile document. Only admin may list/read
+    // the directory used by the dashboard.
+    match /fit_users/{uid} {
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL',
+          'lastActive', 'lastActiveTimestamp', 'joinedDate'
+        ])
+        && request.resource.data.uid == uid
+        && isString(request.resource.data.displayName, 160)
+        && isString(request.resource.data.email, 254)
+        && isString(request.resource.data.photoURL, 2048)
+        && isString(request.resource.data.lastActive, 32)
+        && request.resource.data.lastActiveTimestamp is int
+        && (!('joinedDate' in request.resource.data)
+          || isString(request.resource.data.joinedDate, 32));
+      allow get: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow list: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Explicit deny-by-default for every collection not listed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
