@@ -35,21 +35,26 @@ The client code currently accesses these collections:
 | `fit_analytics_products` | Product-click writes |
 | `fit_users` | Signed-in user's profile write; dashboard user listing |
 
-## Firestore rules intentionally not changed
+## Firestore rules supplied and proposed replacement
 
-No Firestore rules file or Firebase deployment configuration (`firebase.json`) was found in the repository tree. The currently deployed Firebase Console rules were not available through this repository audit.
+The user supplied the currently deployed Firestore rules, which allow every read and write to every document. This is a critical exposure: all Firestore documents can be read, overwritten, or deleted by anyone who can reach the project.
 
-It would be unsafe to author replacement rules from collection names alone. In particular, the app has public writes to leads and analytics, catalog seed/update flows, and per-user profile writes. The exact document schemas, existing rules, Storage rules, Firebase project environment, and intended public/private fields must be verified before producing enforceable rules. A guessed rules file could break legitimate site flows or expose data.
+A proposed least-privilege ruleset has now been added as `firestore.rules` on this branch. It:
+- Allows public reads of the four website catalog collections.
+- Restricts catalog writes and lead reads/updates/deletes to a verified administrator email.
+- Allows constrained public create-only writes for lead and analytics events.
+- Restricts analytics event reads to the administrator.
+- Allows a signed-in user to write only their own profile and requires the profile email to match the Firebase Auth email claim.
+- Denies all unlisted documents by default.
 
-**Do not deploy guessed rules.** Before Phase 2 rules can be completed, provide/export:
+The administrator email in this ruleset must be checked against the intended Firebase account before use. The browser allowlist is not relied on by the rules.
 
-1. Current Firestore Rules from Firebase Console (entire ruleset).
-2. Current Cloud Storage Rules.
-3. Representative sanitized documents (field names and value types only) for each collection above.
-4. Confirmation whether public visitors should be allowed to read published programs, recipes, transformations, and products, and whether leads/analytics may be submitted without signing in.
-5. Confirmation of the administrator account(s) that should have privileged access.
+**Important remaining risk:** the current browser app updates the analytics summary document directly. The proposed rules constrain the summary counter updates but cannot provide robust abuse protection or trustworthy unique-visitor counting. A trusted server-side aggregation endpoint with App Check/rate limiting is recommended before production.
 
-Then create a least-privilege ruleset, test it in the Firebase Emulator Suite against the observed app operations, and only then plan deployment.
+The current Cloud Storage rules were not provided, so Storage remains unaudited. No Firebase Console rules have been deployed or changed.
+
+Before deployment, test the rules in the Firebase Emulator Suite against real sanitized document examples and all site flows. The proposed policy is a review candidate, not a verified production ruleset.
+
 
 ## Additional findings
 
