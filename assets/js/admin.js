@@ -41,11 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ------------------------------------------------------------------------
     // 1. Initial State & Configuration
     // ------------------------------------------------------------------------
-    const DEFAULT_ADMIN_EMAIL = 'itsrajashekar12@gmail.com';
-    const AUTHORIZED_ADMIN_EMAILS = [
-        'itsrajashekar12@gmail.com'
-    ];
-    const DEFAULT_MASTER_PIN = '8187808710';
 
     // Default Programs Catalog with Specifications
     const defaultProgramsCatalog = [
@@ -581,96 +576,98 @@ document.addEventListener('DOMContentLoaded', () => {
     // ------------------------------------------------------------------------
     const authGate = document.getElementById('adminAuthGate');
     const dashboardWrap = document.getElementById('adminDashboardWrap');
-    const loginForm = document.getElementById('adminLoginForm');
-    const pinInput = document.getElementById('adminPinInput');
     const loginError = document.getElementById('adminLoginError');
     const logoutBtn = document.getElementById('adminLogoutBtn');
     const googleLoginBtn = document.getElementById('adminGoogleLoginBtn');
+    const adminAuth = (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.auth)
+        ? firebase.auth()
+        : null;
 
-    function checkAuth() {
-        const token = sessionStorage.getItem('coach_rajashekar_auth');
-        if (token === 'authenticated') {
+    // Identity allowlist only; Firestore Security Rules independently enforce authorization.
+    const AUTHORIZED_ADMIN_EMAILS = ['itsrajashekar12@gmail.com'];
+
+    // Remove legacy browser-controlled authentication flags from earlier versions.
+    sessionStorage.removeItem('coach_rajashekar_auth');
+    sessionStorage.removeItem('coach_admin_user');
+
+    function isAuthorizedAdmin(user) {
+        const email = (user?.email || '').trim().toLowerCase();
+        return !!user && user.emailVerified === true && AUTHORIZED_ADMIN_EMAILS.includes(email);
+    }
+
+    function showAdminLoginError(message) {
+        if (!loginError) return;
+        loginError.textContent = message;
+        loginError.style.display = 'block';
+    }
+
+    function checkAuth(user) {
+        if (isAuthorizedAdmin(user)) {
             if (authGate) authGate.style.display = 'none';
             if (dashboardWrap) dashboardWrap.style.display = 'flex';
             loadAllDashboardData();
-        } else {
-            if (authGate) authGate.style.display = 'flex';
-            if (dashboardWrap) dashboardWrap.style.display = 'none';
+            return;
+        }
+
+        if (authGate) authGate.style.display = 'flex';
+        if (dashboardWrap) dashboardWrap.style.display = 'none';
+
+        if (user && adminAuth) {
+            adminAuth.signOut().catch((err) => console.warn('[Admin Auth] Sign-out failed:', err));
+            showAdminLoginError('Access denied. Sign in with the authorized, verified Google account.');
         }
     }
 
-    loginForm?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const pin = pinInput.value.trim();
-        if (pin === DEFAULT_MASTER_PIN) {
-            sessionStorage.setItem('coach_rajashekar_auth', 'authenticated');
-            sessionStorage.setItem('coach_admin_user', 'itsrajashekar12@gmail.com');
-            pinInput.value = '';
-            loginError.style.display = 'none';
-            checkAuth();
-            showAdminToast('Welcome back, Coach Rajashekar! Session verified.', 'success');
-        } else {
-            loginError.textContent = 'Invalid Master PIN / Security Passkey. Access Denied.';
-            loginError.style.display = 'block';
-            pinInput.focus();
-        }
-    });
+    if (adminAuth) {
+        adminAuth.onAuthStateChanged((user) => checkAuth(user));
+    } else {
+        showAdminLoginError('Firebase Authentication is unavailable. Check the Firebase web configuration and authorized domain.');
+    }
 
     googleLoginBtn?.addEventListener('click', async () => {
-        if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.auth) {
-            try {
-                const provider = new firebase.auth.GoogleAuthProvider();
-                provider.setCustomParameters({ prompt: 'select_account' });
-                const result = await firebase.auth().signInWithPopup(provider);
-                const user = result.user;
-                const userEmail = (user?.email || '').trim().toLowerCase();
+        if (!adminAuth) {
+            showAdminLoginError('Firebase Authentication is unavailable. Please check the Firebase configuration.');
+            return;
+        }
 
-                const isAuthorized = AUTHORIZED_ADMIN_EMAILS.some(authEmail => authEmail.toLowerCase() === userEmail);
+        const originalLabel = googleLoginBtn.innerHTML;
+        try {
+            googleLoginBtn.disabled = true;
+            googleLoginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            const result = await adminAuth.signInWithPopup(provider);
 
-                if (user && isAuthorized) {
-                    sessionStorage.setItem('coach_rajashekar_auth', 'authenticated');
-                    sessionStorage.setItem('coach_admin_user', user.email);
-                    loginError.style.display = 'none';
-                    checkAuth();
-                    showAdminToast(`Welcome Coach Rajashekar! (${user.email})`, 'success');
-                } else {
-                    // Unauthorized account: immediately sign out from Firebase and deny access
-                    if (firebase.auth().currentUser) {
-                        await firebase.auth().signOut().catch(() => {});
-                    }
-                    sessionStorage.removeItem('coach_rajashekar_auth');
-                    sessionStorage.removeItem('coach_admin_user');
-
-                    loginError.textContent = 'Access Denied: You do not have administrative permissions to enter this Command Center.';
-                    loginError.style.display = 'block';
-                    showAdminToast('Access Denied: Unauthorized Account.', 'error');
-                }
-            } catch (err) {
-                console.error('Google Sign-In Notice:', err);
-                if (err.code === 'auth/popup-closed-by-user') {
-                    showAdminToast('Sign-in cancelled. Please retry or enter Security PIN.', 'info');
-                } else if (err.code === 'auth/unauthorized-domain') {
-                    loginError.innerHTML = '<strong>Firebase Setup Required:</strong> Add <code>coachrajashekar.online</code> to Firebase Console &rarr; Auth &rarr; Settings &rarr; Authorized Domains.<br><small style="color: var(--primary);">You can also enter your Master PIN below to unlock immediately.</small>';
-                    loginError.style.display = 'block';
-                    showAdminToast('Domain authorization needed in Firebase Console.', 'error');
-                } else {
-                    showAdminToast('Authentication notice: Please verify credentials.', 'error');
-                }
-                pinInput.focus();
+            if (!isAuthorizedAdmin(result.user)) {
+                await adminAuth.signOut();
+                showAdminLoginError('Access denied. This Google account is not authorized for the Admin Command Center.');
+            } else if (loginError) {
+                loginError.style.display = 'none';
             }
-        } else {
-            loginError.innerHTML = '<strong>Firebase Setup:</strong> Please enter your <strong>Master PIN</strong> to unlock dashboard and configure Firebase keys under <em>Site & Security</em>.';
-            loginError.style.display = 'block';
-            showAdminToast('Please enter Master PIN to unlock.', 'info');
-            pinInput.focus();
+        } catch (err) {
+            console.error('[Admin Auth] Google sign-in failed:', err);
+            if (err.code === 'auth/unauthorized-domain') {
+                showAdminLoginError('Domain authorization required. Add coachrajashekar.online in Firebase Console → Authentication → Settings → Authorized domains.');
+            } else if (err.code === 'auth/popup-closed-by-user') {
+                showAdminLoginError('Sign-in was cancelled. Please try again.');
+            } else {
+                showAdminLoginError('Google sign-in failed. Please verify your account and try again.');
+            }
+        } finally {
+            googleLoginBtn.disabled = false;
+            googleLoginBtn.innerHTML = originalLabel;
         }
     });
 
-    logoutBtn?.addEventListener('click', () => {
-        sessionStorage.removeItem('coach_rajashekar_auth');
-        sessionStorage.removeItem('coach_admin_user');
-        checkAuth();
-        showAdminToast('Logged out securely.', 'info');
+    logoutBtn?.addEventListener('click', async () => {
+        if (!adminAuth) return;
+        try {
+            await adminAuth.signOut();
+            showAdminToast('Logged out securely.', 'info');
+        } catch (err) {
+            console.error('[Admin Auth] Sign-out failed:', err);
+            showAdminToast('Could not complete sign-out. Please retry.', 'error');
+        }
     });
 
     // ------------------------------------------------------------------------
